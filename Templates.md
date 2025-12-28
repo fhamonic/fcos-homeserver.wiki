@@ -1,12 +1,24 @@
 # General templates guideline
 
+- [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core)
+- [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome)
+- [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives)
+- [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy)
+- [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin)
+- [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf)
+- [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo)
+- [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich)
+- [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin)
+
 # Templates documentation
 
 ## `core`
 
 Global system-level configuration.
 
-<h3><code>core.ssh_authorized_keys</code></h3>
+\section{core.ssh_authorized_keys}
+
+### `core.ssh_authorized_keys`
 
 A list of public SSH keys that will be authorized for SSH access on the host.
 By default, the `core` user has no password which means that the only way to access root privileges is through SSH authentication with:
@@ -48,7 +60,7 @@ In practice, a locally hosted AdGuard Home instance often responds faster than I
 
 > **Note:** macvlan networks isolate containers from the host by default. The FCOS host will not be able to directly communicate with the AdGuard Home container unless additional networking is configured.
 
-<h3><code>adguardhome.version_tag</code></h3>
+### `adguardhome.version_tag`
 
 Specifies which version of AdGuard Home to deploy.
 
@@ -59,28 +71,28 @@ Specifies which version of AdGuard Home to deploy.
 
 Macvlan network configuration allowing AdGuard Home to appear as a separate device on the LAN.
 
-<h4><code>adguardhome.macvlan.interface</code></h4>
+#### `adguardhome.macvlan.interface`
 
 The physical network interface used for the macvlan network.
 
 * **Type:** String
 * **Example:** `eth0`
 
-<h4><code>adguardhome.macvlan.subnet</code></h4>
+#### `adguardhome.macvlan.subnet`
 
 The subnet assigned to the macvlan network.
 
 * **Type:** CIDR notation string
 * **Example:** `192.168.0.0/24`
 
-<h4><code>adguardhome.macvlan.gateway</code></h4>
+#### `adguardhome.macvlan.gateway`
 
 The default gateway for the macvlan network.
 
 * **Type:** IP address
 * **Example:** `192.168.0.1`
 
-<h3><code>adguardhome.ip</code></h3>
+### `adguardhome.ip`
 
 Static IP address assigned to the AdGuard Home instance.
 
@@ -93,7 +105,7 @@ Static IP address assigned to the AdGuard Home instance.
 
 List of ext4-formatted storage devices to be automatically mounted when available.
 
-<h3><code>ext4_drives[].uuid</code></h3>
+### `ext4_drives[].uuid`
 
 The UUID of the block device to mount.
 It uniquely identifies a filesystem on a specific partition (i.e. a block device).
@@ -111,7 +123,7 @@ to obtain the UUID of the desired filesystem.
 * **Type:** String
 * **Purpose:** Ensures consistent device identification across reboots.
 
-<h3><code>ext4_drives[].mount_point</code></h3>
+### `ext4_drives[].mount_point`
 
 Filesystem path where the drive will be mounted.
 
@@ -121,7 +133,7 @@ For this reason, mount points **must** reside under `/var`.
 * **Type:** Absolute path
 * **Example:** `/var/hdd`
 
-<h3><code>ext4_drives[].placeholder_folders</code></h3>
+### `ext4_drives[].placeholder_folders`
 
 Directories to be created under the mount point on the host system.
 
