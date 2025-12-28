@@ -6,7 +6,7 @@
 
 Global system-level configuration.
 
-### `core.ssh_authorized_keys`
+<h3><code>core.ssh_authorized_keys</code></h3>
 
 A list of public SSH keys that will be authorized for SSH access on the host.
 By default, the `core` user has no password which means that the only way to access root privileges is through SSH authentication with:
@@ -48,7 +48,7 @@ In practice, a locally hosted AdGuard Home instance often responds faster than I
 
 > **Note:** macvlan networks isolate containers from the host by default. The FCOS host will not be able to directly communicate with the AdGuard Home container unless additional networking is configured.
 
-### `adguardhome.version_tag`
+<h3><code>adguardhome.version_tag</code></h3>
 
 Specifies which version of AdGuard Home to deploy.
 
@@ -59,28 +59,28 @@ Specifies which version of AdGuard Home to deploy.
 
 Macvlan network configuration allowing AdGuard Home to appear as a separate device on the LAN.
 
-#### `adguardhome.macvlan.interface`
+<h4><code>adguardhome.macvlan.interface</code></h4>
 
 The physical network interface used for the macvlan network.
 
 * **Type:** String
 * **Example:** `eth0`
 
-#### `adguardhome.macvlan.subnet`
+<h4><code>adguardhome.macvlan.subnet</code></h4>
 
 The subnet assigned to the macvlan network.
 
 * **Type:** CIDR notation string
 * **Example:** `192.168.0.0/24`
 
-#### `adguardhome.macvlan.gateway`
+<h4><code>adguardhome.macvlan.gateway</code></h4>
 
 The default gateway for the macvlan network.
 
 * **Type:** IP address
 * **Example:** `192.168.0.1`
 
-### `adguardhome.ip`
+<h3><code>adguardhome.ip</code></h3>
 
 Static IP address assigned to the AdGuard Home instance.
 
@@ -93,7 +93,7 @@ Static IP address assigned to the AdGuard Home instance.
 
 List of ext4-formatted storage devices to be automatically mounted when available.
 
-### `ext4_drives[].uuid`
+<h3><code>ext4_drives[].uuid</code></h3>
 
 The UUID of the block device to mount.
 It uniquely identifies a filesystem on a specific partition (i.e. a block device).
@@ -111,7 +111,7 @@ to obtain the UUID of the desired filesystem.
 * **Type:** String
 * **Purpose:** Ensures consistent device identification across reboots.
 
-### `ext4_drives[].mount_point`
+<h3><code>ext4_drives[].mount_point</code></h3>
 
 Filesystem path where the drive will be mounted.
 
@@ -121,7 +121,7 @@ For this reason, mount points **must** reside under `/var`.
 * **Type:** Absolute path
 * **Example:** `/var/hdd`
 
-### `ext4_drives[].placeholder_folders`
+<h3><code>ext4_drives[].placeholder_folders</code></h3>
 
 Directories to be created under the mount point on the host system.
 
