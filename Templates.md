@@ -1,14 +1,14 @@
 # General templates guideline
 
 - [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core)
-- [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome)
-- [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives)
-- [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy)
-- [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin)
-- [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf)
-- [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo)
-- [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich)
-- [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin)
+- [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome): DNS filter + DHCP
+- [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives): automatic mounting of ext4 drives
+- [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy): reverse proxy + automatic HTTPS
+- [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin): media server
+- [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf): LaTex collaborative editor
+- [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo): Gitea alternative
+- [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich): self-hosted photo management (Google Photos-like)
+- [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin): note-taking backend (Google Keep-like)
 
 # Templates documentation
 
