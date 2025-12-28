@@ -1,6 +1,6 @@
-# Maintenance
+# SSH
 
-All administrative access to the FCOS home server should be performed from the machine using the **registered SSH key**:
+All administrative access to the FCOS home server should be performed from the machine using the **registered SSH key**, replace xxx as appropriate:
 
 ```bash
 ssh core@192.168.xxx.xxx
