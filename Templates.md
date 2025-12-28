@@ -2,10 +2,10 @@
 |---------------|:----:|-------------|
 | [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | mandatory administration login |
 | [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | DNS filter + DHCP |
-| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Media | automatic mounting of ext4 drives |
+| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | automatic mounting of ext4 drives |
 | [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | reverse proxy + automatic HTTPS |
 | [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | media server |
-| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | LaTex collaborative editor |
+| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | LaTeX collaborative editor |
 | [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | Gitea alternative |
 | [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | self-hosted photo management (Google Photos-like) |
 | [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | note-taking backend (Google Keep-like) |
@@ -56,12 +56,12 @@ In practice, a locally hosted AdGuard Home instance often responds faster than I
 
 > **Note:** macvlan networks isolate containers from the host by default. The FCOS host will not be able to directly communicate with the AdGuard Home container unless additional networking is configured.
 
-## `adguardhome.version_tag`
+## `adguardhome.image`
 
-Specifies which version of AdGuard Home to deploy.
+The image of AdGuard Home to deploy.
 
 * **Type:** String
-* **Example:** `latest`
+* **Example:** `docker.io/adguard/adguardhome:latest`
 
 ## `adguardhome.macvlan`
 
@@ -153,17 +153,33 @@ If the device becomes available later, it will be mounted automatically and its 
 
 Configuration for the Caddy reverse proxy.
 
-## `caddy.version_tag`
+## `caddy.image`
 
-Version of the Caddy server to deploy.
+The image of the Caddy server to deploy.
 
 * **Type:** String
-* **Example:** `"2.10"`
+* **Example:** `docker.io/library/caddy:2.10`
+
+## `caddy.http_port`
+
+Port to listen for HTTP requests.
+TCP connections are forwarded to Caddy via a UNIX socket for improved performance.
+
+* **Type:** Integer
+* **Example:** `80`
+
+## `caddy.https_port`
+
+Port to listen for HTTPS requests.
+TCP (and UDP for QUIC/HTTP-3) connections are forwarded to Caddy via UNIX sockets.
+
+* **Type:** Integer
+* **Example:** `443`
 
 ## `caddy.https_redirections`
 
 List of HTTPS virtual hosts and their corresponding internal services.  
-By default, Caddy will automatically request an SSL certificate from Let’s Encrypt for each route.
+By default, Caddy will automatically request an SSL certificate from Let’s Encrypt for each configured route.
 
 > **Note:** If you reprovision your system multiple times, consider commenting out the HTTPS redirection. Excessive certificate requests may cause Let’s Encrypt to temporarily block your IP.
 
@@ -187,23 +203,25 @@ Internal HTTP port where the backend service is exposed.
 
 Initial configuration for the Jellyfin media server.
 
-## `jellyfin.version_tag`
+## `jellyfin.image`
 
-Major version of Jellyfin to deploy.
+The image of Jellyfin to deploy.
 
-* **Type:** String or integer
-* **Example:** `10`
+* **Type:** String
+* **Example:** `docker.io/jellyfin/jellyfin:10`
 
 ## `jellyfin.http_port`
 
-Internal HTTP port used by Jellyfin.
+Port to listen for HTTP requests.
+TCP connections are forwarded to the UNIX socket created by Jellyfin **inside the container** using a systemd service running `socat`.
+This typically doubles the throughput compared to standard container port binding.
 
 * **Type:** Integer
 * **Example:** `3002`
 
 ## `jellyfin.media_volumes`
 
-Bind mounts for media libraries.
+List of bind mounts for media libraries.
 
 * **Type:** List of volume mappings
 * **Purpose:** Provides read-only access to host media directories.
@@ -213,7 +231,7 @@ Bind mounts for media libraries.
 
 ## `jellyfin.self_url`
 
-Public URL where Jellyfin is accessible.
+Public URL advertised by Jellyfin to clients.
 
 * **Type:** Domain name
 * **Example:** `jellyfin.mydomain.com`
@@ -224,30 +242,30 @@ Public URL where Jellyfin is accessible.
 
 Configuration for the Overleaf (ShareLaTeX) service.
 
-## `overleaf.mongo_version_tag`
+## `overleaf.mongo_image`
 
-Version of MongoDB used by Overleaf.
-
-* **Type:** String
-* **Example:** `8.0`
-
-## `overleaf.redis_version_tag`
-
-Version of Redis used by Overleaf.
+The image of MongoDB used by Overleaf.
 
 * **Type:** String
-* **Example:** `7.4`
+* **Example:** `docker.io/mongo:8.0`
+
+## `overleaf.redis_image`
+
+The image of Redis used by Overleaf.
+
+* **Type:** String
+* **Example:** `docker.io/library/redis:7.4`
 
 ## `overleaf.sharelatex_image`
 
-Docker image reference for the ShareLaTeX application.
+The image for the Overleaf application (named ShareLaTeX for historical reasons).
 
 * **Type:** String
 * **Example:** `docker.io/rigon/sharelatex-full:6.0.0`
 
 ## `overleaf.http_port`
 
-Internal HTTP port for the Overleaf application.
+Port to listen for HTTP requests.
 
 * **Type:** Integer
 * **Example:** `3004`
@@ -268,7 +286,13 @@ Public URL where Overleaf is accessible.
 
 ## `overleaf.admin_email`
 
-Administrator email address for Overleaf.
+Administrator email login for Overleaf.
+After the first boot, you have to log in as the `u_overleaf` user (cf. [Maintenance wiki page](https://github.com/fhamonic/fcos-homeserver/wiki/Maintenance)) and run:
+```bash
+./create_admin.sh
+```
+Then ctrl+click or go to the generated URL and set a password.  
+Additional users can then be created from the Overleaf dashboard.
 
 * **Type:** Email address
 * **Purpose:** Used for system notifications and administrative access.
@@ -279,16 +303,16 @@ Administrator email address for Overleaf.
 
 Configuration for the Forgejo Git service.
 
-## `forgejo.version_tag`
+## `forgejo.image`
 
-Major version of Forgejo to deploy.
+The image of Forgejo to deploy.
 
-* **Type:** String or integer
-* **Example:** `13`
+* **Type:** String
+* **Example:** `codeberg.org/forgejo/forgejo:13`
 
 ## `forgejo.http_port`
 
-Internal HTTP port for the web interface.
+Port to listen for HTTP requests.
 
 * **Type:** Integer
 * **Example:** `3005`
@@ -306,29 +330,38 @@ SSH port for Git operations.
 
 Configuration for the Immich photo management service.
 
-## `immich.postgres_version_tag`
+## `immich.postgres_image`
 
-PostgreSQL image version, including vector extension support.
-
-* **Type:** String
-
-## `immich.valkey_version_tag`
-
-Version of Valkey (Redis-compatible datastore).
+The image of PostgreSQL to deploy, including vector extension support.
 
 * **Type:** String
-* **Example:** `8`
 
-## `immich.immich_version_tag`
+## `immich.valkey_image`
 
-Version of the Immich application.
+The image of Valkey (Redis-compatible datastore) to deploy.
 
 * **Type:** String
-* **Example:** `v2`
+* **Example:** `docker.io/valkey/valkey:8`
+
+## `immich.immich_ml_image`
+
+The image of the Immich Machine Learning service to deploy.
+This may be omitted to disable the feature.
+
+* **Optional**
+* **Type:** String
+* **Example:** `ghcr.io/immich-app/immich-machine-learning:v2`
+
+## `immich.immich_image`
+
+The image of the Immich server to deploy.
+
+* **Type:** String
+* **Example:** `ghcr.io/immich-app/immich-server:v2`
 
 ## `immich.http_port`
 
-Internal HTTP port used by Immich.
+Port to listen for HTTP requests.
 
 * **Type:** Integer
 * **Example:** `3006`
