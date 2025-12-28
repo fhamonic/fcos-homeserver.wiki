@@ -279,7 +279,7 @@ Display name of the Overleaf instance.
 
 ## `overleaf.self_url`
 
-Public URL where Overleaf is accessible.
+Public URL advertised by Overleaf to clients.
 
 * **Type:** Domain name
 * **Example:** `overleaf.mydomain.com`
@@ -402,14 +402,14 @@ Version of the Joplin Server application.
 
 ## `joplin.http_port`
 
-Internal HTTP port for the Joplin Server.
+Port to listen for HTTP requests.
 
 * **Type:** Integer
 * **Example:** `3007`
 
 ## `joplin.self_url`
 
-Public URL where Joplin is accessible.
+Public URL advertised by Joplin to clients.
 
 * **Type:** Domain name
 * **Example:** `joplin.mydomain.com`
