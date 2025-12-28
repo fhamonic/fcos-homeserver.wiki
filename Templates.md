@@ -16,8 +16,6 @@
 
 Global system-level configuration.
 
-\section{core.ssh_authorized_keys}
-
 ## `core.ssh_authorized_keys`
 
 A list of public SSH keys that will be authorized for SSH access on the host.
