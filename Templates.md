@@ -1,5 +1,3 @@
-# Index
-
 | Template      | Type | Description |
 |---------------|:----:|-------------|
 | [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | mandatory administration login |
