@@ -1,0 +1,368 @@
+# General templates guideline
+
+# Templates documentation
+
+## `core`
+
+Global system-level configuration.
+
+### `core.ssh_authorized_keys`
+
+A list of public SSH keys that will be authorized for SSH access on the host.
+By default, the `core` user has no password which means that the only way to access root privileges is through SSH authentication with:
+```bash
+ssh core@192.168.xxx.xxx
+``` 
+
+* **Type:** List of strings
+* **Purpose:** Enables SSH authentication for administration.
+* **Example:**
+
+  * `ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEAklOUpkDHrfHY17SbrmTIpNLTGK9Tjom/BWDSU
+GPl+nafzlHDTYW7hdI4yZ5ew18JH4JW9jbhUFrviQzM7xlELEVf4h9lFX5QVkbPppSwg0cda3
+Pbv7kOdJ/MTyBlWXFCR+HAo3FXRitBqxiX1nKhXpHAZsMciLq8V6RjsNAQwdsdMFvSlVK/7XA
+t3FaoJoAsncM1Q9x5+3V0Ww68/eIFmb1zuUFljQJKprrX88XypNDvjYNby6vw/Pb0rwert/En
+mZ+AW4OZPnTPI89ZPmVMLuayrD2cE86Z/il8b+gw3r3+1nKatmIkjn2so1d01QraTlMqVSsbx
+NrRFi9wrf+M7Q== schacon@mylaptop.local`
+
+---
+
+## `adguardhome`
+
+Configuration for the AdGuard Home service, including networking and versioning.
+
+AdGuard Home DNS and DHCP features are best suited to a **macvlan** network, in which the container behaves as an independent device on the local network.
+
+This allows AdGuard Home to bind to:
+
+* Port **53** (DNS), which is already used by systemd on the FCOS host
+* Port **67** (DHCP server)
+
+Before enabling AdGuard Home’s DHCP feature, you should disable any other DHCP server on your local network.
+
+After AdGuard Home has issued IP leases to all local devices, you may re-enable another DHCP server on a **different IP range** as a fallback, in case the home server becomes unavailable.
+
+Devices that already hold a lease will typically attempt to renew it from the same DHCP server at approximately **50% of the lease duration**. If that fails, they will behave like new devices at around **87.5% of the lease duration**, broadcasting a DHCP request and accepting the first valid offer received.
+
+In practice, a locally hosted AdGuard Home instance often responds faster than ISP-provided routers, but this behavior should not be relied upon as a strict guarantee.
+
+> **Note:** macvlan networks isolate containers from the host by default. The FCOS host will not be able to directly communicate with the AdGuard Home container unless additional networking is configured.
+
+### `adguardhome.version_tag`
+
+Specifies which version of AdGuard Home to deploy.
+
+* **Type:** String
+* **Example:** `latest`
+
+### `adguardhome.macvlan`
+
+Macvlan network configuration allowing AdGuard Home to appear as a separate device on the LAN.
+
+#### `adguardhome.macvlan.interface`
+
+The physical network interface used for the macvlan network.
+
+* **Type:** String
+* **Example:** `eth0`
+
+#### `adguardhome.macvlan.subnet`
+
+The subnet assigned to the macvlan network.
+
+* **Type:** CIDR notation string
+* **Example:** `192.168.0.0/24`
+
+#### `adguardhome.macvlan.gateway`
+
+The default gateway for the macvlan network.
+
+* **Type:** IP address
+* **Example:** `192.168.0.1`
+
+### `adguardhome.ip`
+
+Static IP address assigned to the AdGuard Home instance.
+
+* **Type:** IP address
+* **Example:** `192.168.0.10`
+
+---
+
+## `ext4_drives`
+
+List of ext4-formatted storage devices to be automatically mounted when available.
+
+### `ext4_drives[].uuid`
+
+The UUID of the block device to mount.
+It uniquely identifies a filesystem on a specific partition (i.e. a block device).
+
+You can use:
+```bash
+lsblk
+```
+to list connected block devices and partitions, then, replacing `xxx` as appropriate:
+```bash
+sudo blkid /dev/xxx
+```
+to obtain the UUID of the desired filesystem.
+
+* **Type:** String
+* **Purpose:** Ensures consistent device identification across reboots.
+
+### `ext4_drives[].mount_point`
+
+Filesystem path where the drive will be mounted.
+
+On FCOS, the root filesystem is immutable and writable storage is limited to `/var`.
+For this reason, mount points **must** reside under `/var`.
+
+* **Type:** Absolute path
+* **Example:** `/var/hdd`
+
+### `ext4_drives[].placeholder_folders`
+
+Directories to be created under the mount point on the host system.
+
+These directories act as placeholders when the device is not present at boot, allowing containers that bind-mount these paths to start normally.
+If the device becomes available later, it will be mounted automatically and its contents will transparently replace the placeholder directories.
+
+* **Type:** List of directory names
+* **Purpose:** Subdirectories of the mounted drive for which placeholders should exist.
+* **Examples:**
+
+  * `Movies`
+  * `Shows`
+  * `Music`
+  * `Photos`
+
+---
+
+## `caddy`
+
+Configuration for the Caddy reverse proxy.
+
+### `caddy.version_tag`
+
+Version of the Caddy server to deploy.
+
+* **Type:** String or numeric string
+* **Example:** `2.10`
+
+### `caddy.https_redirections`
+
+List of HTTPS virtual hosts and their corresponding internal services.
+
+#### `caddy.https_redirections[].route`
+
+Public domain name handled by Caddy.
+
+* **Type:** Fully qualified domain name
+* **Example:** `jellyfin.mydomain.com`
+
+#### `caddy.https_redirections[].internal_port`
+
+Internal HTTP port where the backend service is exposed.
+
+* **Type:** Integer
+* **Example:** `3002`
+
+---
+
+## `jellyfin`
+
+Configuration for the Jellyfin media server.
+
+### `jellyfin.version_tag`
+
+Major version of Jellyfin to deploy.
+
+* **Type:** String or integer
+* **Example:** `10`
+
+### `jellyfin.http_port`
+
+Internal HTTP port used by Jellyfin.
+
+* **Type:** Integer
+* **Example:** `3002`
+
+### `jellyfin.media_volumes`
+
+Bind mounts for media libraries.
+
+* **Type:** List of volume mappings
+* **Purpose:** Provides read-only access to host media directories.
+* **Format:**
+  `host_path:container_path:options`
+
+### `jellyfin.self_url`
+
+Public URL where Jellyfin is accessible.
+
+* **Type:** Domain name
+* **Example:** `jellyfin.mydomain.com`
+
+---
+
+## `overleaf`
+
+Configuration for the Overleaf (ShareLaTeX) service.
+
+### `overleaf.mongo_version_tag`
+
+Version of MongoDB used by Overleaf.
+
+* **Type:** String
+* **Example:** `8.0`
+
+### `overleaf.redis_version_tag`
+
+Version of Redis used by Overleaf.
+
+* **Type:** String
+* **Example:** `7.4`
+
+### `overleaf.sharelatex_image`
+
+Docker image reference for the ShareLaTeX application.
+
+* **Type:** String
+* **Example:** `docker.io/rigon/sharelatex-full:6.0.0`
+
+### `overleaf.http_port`
+
+Internal HTTP port for the Overleaf application.
+
+* **Type:** Integer
+* **Example:** `3004`
+
+### `overleaf.app_name`
+
+Display name of the Overleaf instance.
+
+* **Type:** String
+* **Example:** `My Overleaf`
+
+### `overleaf.self_url`
+
+Public URL where Overleaf is accessible.
+
+* **Type:** Domain name
+* **Example:** `overleaf.mydomain.com`
+
+### `overleaf.admin_email`
+
+Administrator email address for Overleaf.
+
+* **Type:** Email address
+* **Purpose:** Used for system notifications and administrative access.
+
+---
+
+## `forgejo`
+
+Configuration for the Forgejo Git service.
+
+### `forgejo.version_tag`
+
+Major version of Forgejo to deploy.
+
+* **Type:** String or integer
+* **Example:** `13`
+
+### `forgejo.http_port`
+
+Internal HTTP port for the web interface.
+
+* **Type:** Integer
+* **Example:** `3005`
+
+### `forgejo.ssh_port`
+
+SSH port for Git operations.
+
+* **Type:** Integer
+* **Example:** `2222`
+
+---
+
+## `immich`
+
+Configuration for the Immich photo management service.
+
+### `immich.postgres_version_tag`
+
+PostgreSQL image version, including vector extension support.
+
+* **Type:** String
+
+### `immich.valkey_version_tag`
+
+Version of Valkey (Redis-compatible datastore).
+
+* **Type:** String
+* **Example:** `8`
+
+### `immich.immich_version_tag`
+
+Version of the Immich application.
+
+* **Type:** String
+* **Example:** `v2`
+
+### `immich.http_port`
+
+Internal HTTP port used by Immich.
+
+* **Type:** Integer
+* **Example:** `3006`
+
+### `immich.host_drive_type`
+
+Type of host storage used for photos.
+
+* **Type:** String
+* **Example:** `SSD`
+
+### `immich.photos_volume`
+
+Host directory where photos are stored.
+
+* **Type:** Absolute path
+* **Example:** `/var/hdd/Photos`
+
+---
+
+## `joplin`
+
+Configuration for the Joplin Server.
+
+### `joplin.postgres_version_tag`
+
+PostgreSQL version used by Joplin.
+
+* **Type:** String or integer
+* **Example:** `16`
+
+### `joplin.joplin_version_tag`
+
+Version of the Joplin Server application.
+
+* **Type:** String
+* **Example:** `3.5`
+
+### `joplin.http_port`
+
+Internal HTTP port for the Joplin Server.
+
+* **Type:** Integer
+* **Example:** `3007`
+
+### `joplin.self_url`
+
+Public URL where Joplin is accessible.
+
+* **Type:** Domain name
+* **Example:** `joplin.mydomain.com`
