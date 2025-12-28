@@ -159,19 +159,22 @@ Configuration for the Caddy reverse proxy.
 
 Version of the Caddy server to deploy.
 
-* **Type:** String or numeric string
-* **Example:** `2.10`
+* **Type:** String
+* **Example:** `"2.10"`
 
 ### `caddy.https_redirections`
 
-List of HTTPS virtual hosts and their corresponding internal services.
+List of HTTPS virtual hosts and their corresponding internal services.  
+By default, Caddy will automatically request an SSL certificate from Let’s Encrypt for each route.
+
+> **Note:** If you reprovision your system multiple times, consider commenting out the HTTPS redirection. Excessive certificate requests may cause Let’s Encrypt to temporarily block your IP.
 
 #### `caddy.https_redirections[].route`
 
 Public domain name handled by Caddy.
 
 * **Type:** Fully qualified domain name
-* **Example:** `jellyfin.mydomain.com`
+* **Example:** `"jellyfin.mydomain.com"`
 
 #### `caddy.https_redirections[].internal_port`
 
