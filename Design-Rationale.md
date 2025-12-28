@@ -1,1 +1,14 @@
-Welcome to the fcos-homeserver wiki!
+# Template Architechture
+
+## Composability
+
+## Building Blocks
+
+### Container
+
+### Volume
+
+### Pod
+
+### Systemd Service
+
