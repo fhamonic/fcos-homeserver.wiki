@@ -6,9 +6,7 @@ All administrative access to the FCOS home server should be performed from the m
 ssh core@192.168.xxx.xxx
 ```
 
----
-
-## Service Users
+# Service Users
 
 Each service runs under its own **dedicated user** and group:
 
@@ -26,9 +24,7 @@ sudo machinectl --uid=u_jellyfin shell
 
 > This opens a shell in the context of the service’s user, allowing inspection and debugging.
 
----
-
-## Viewing Service Status and Logs
+# Viewing Service Status and Logs
 
 Once logged in as a service user:
 
@@ -46,9 +42,7 @@ journalctl --user
 
 > **Tip:** Use `journalctl` [filtering options](https://man7.org/linux/man-pages/man1/journalctl.1.html#FILTERING_OPTIONS) or `grep` to locate relevant entries quickly.
 
----
-
-## Modifying Service Containers
+# Modifying Service Containers
 
 To update or tweak a service container:
 
