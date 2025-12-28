@@ -1,24 +1,24 @@
-# General templates guideline
+# Index
 
-- [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core)
-- [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome): DNS filter + DHCP
-- [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives): automatic mounting of ext4 drives
-- [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy): reverse proxy + automatic HTTPS
-- [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin): media server
-- [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf): LaTex collaborative editor
-- [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo): Gitea alternative
-- [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich): self-hosted photo management (Google Photos-like)
-- [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin): note-taking backend (Google Keep-like)
+| Template      | Type | Description |
+|---------------|:----:|-------------|
+| [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | mandatory administration login |
+| [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | DNS filter + DHCP |
+| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Media | automatic mounting of ext4 drives |
+| [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | reverse proxy + automatic HTTPS |
+| [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | media server |
+| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | LaTex collaborative editor |
+| [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | Gitea alternative |
+| [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | self-hosted photo management (Google Photos-like) |
+| [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | note-taking backend (Google Keep-like) |
 
-# Templates documentation
-
-## `core`
+# `core`
 
 Global system-level configuration.
 
 \section{core.ssh_authorized_keys}
 
-### `core.ssh_authorized_keys`
+## `core.ssh_authorized_keys`
 
 A list of public SSH keys that will be authorized for SSH access on the host.
 By default, the `core` user has no password which means that the only way to access root privileges is through SSH authentication with:
@@ -39,7 +39,7 @@ NrRFi9wrf+M7Q== schacon@mylaptop.local`
 
 ---
 
-## `adguardhome`
+# `adguardhome`
 
 Configuration for the AdGuard Home service, including networking and versioning.
 
@@ -60,39 +60,39 @@ In practice, a locally hosted AdGuard Home instance often responds faster than I
 
 > **Note:** macvlan networks isolate containers from the host by default. The FCOS host will not be able to directly communicate with the AdGuard Home container unless additional networking is configured.
 
-### `adguardhome.version_tag`
+## `adguardhome.version_tag`
 
 Specifies which version of AdGuard Home to deploy.
 
 * **Type:** String
 * **Example:** `latest`
 
-### `adguardhome.macvlan`
+## `adguardhome.macvlan`
 
 Macvlan network configuration allowing AdGuard Home to appear as a separate device on the LAN.
 
-#### `adguardhome.macvlan.interface`
+### `adguardhome.macvlan.interface`
 
 The physical network interface used for the macvlan network.
 
 * **Type:** String
 * **Example:** `eth0`
 
-#### `adguardhome.macvlan.subnet`
+### `adguardhome.macvlan.subnet`
 
 The subnet assigned to the macvlan network.
 
 * **Type:** CIDR notation string
 * **Example:** `192.168.0.0/24`
 
-#### `adguardhome.macvlan.gateway`
+### `adguardhome.macvlan.gateway`
 
 The default gateway for the macvlan network.
 
 * **Type:** IP address
 * **Example:** `192.168.0.1`
 
-### `adguardhome.ip`
+## `adguardhome.ip`
 
 Static IP address assigned to the AdGuard Home instance.
 
@@ -103,7 +103,7 @@ Static IP address assigned to the AdGuard Home instance.
 
 ---
 
-## `ext4_drives`
+# `ext4_drives`
 
 List of ext4-formatted storage devices to be automatically mounted when available.
 
@@ -125,7 +125,7 @@ to obtain the UUID of the desired filesystem.
 * **Type:** String
 * **Purpose:** Ensures consistent device identification across reboots.
 
-### `ext4_drives[].mount_point`
+## `ext4_drives[].mount_point`
 
 Filesystem path where the drive will be mounted.
 
@@ -135,7 +135,7 @@ For this reason, mount points **must** reside under `/var`.
 * **Type:** Absolute path
 * **Example:** `/var/hdd`
 
-### `ext4_drives[].placeholder_folders`
+## `ext4_drives[].placeholder_folders`
 
 Directories to be created under the mount point on the host system.
 
@@ -153,32 +153,32 @@ If the device becomes available later, it will be mounted automatically and its 
 
 ---
 
-## `caddy`
+# `caddy`
 
 Configuration for the Caddy reverse proxy.
 
-### `caddy.version_tag`
+## `caddy.version_tag`
 
 Version of the Caddy server to deploy.
 
 * **Type:** String
 * **Example:** `"2.10"`
 
-### `caddy.https_redirections`
+## `caddy.https_redirections`
 
 List of HTTPS virtual hosts and their corresponding internal services.  
 By default, Caddy will automatically request an SSL certificate from Let’s Encrypt for each route.
 
 > **Note:** If you reprovision your system multiple times, consider commenting out the HTTPS redirection. Excessive certificate requests may cause Let’s Encrypt to temporarily block your IP.
 
-#### `caddy.https_redirections[].route`
+### `caddy.https_redirections[].route`
 
 Public domain name handled by Caddy.
 
 * **Type:** Fully qualified domain name
 * **Example:** `"jellyfin.mydomain.com"`
 
-#### `caddy.https_redirections[].internal_port`
+### `caddy.https_redirections[].internal_port`
 
 Internal HTTP port where the backend service is exposed.
 
@@ -187,25 +187,25 @@ Internal HTTP port where the backend service is exposed.
 
 ---
 
-## `jellyfin`
+# `jellyfin`
 
-Configuration for the Jellyfin media server.
+Initial configuration for the Jellyfin media server.
 
-### `jellyfin.version_tag`
+## `jellyfin.version_tag`
 
 Major version of Jellyfin to deploy.
 
 * **Type:** String or integer
 * **Example:** `10`
 
-### `jellyfin.http_port`
+## `jellyfin.http_port`
 
 Internal HTTP port used by Jellyfin.
 
 * **Type:** Integer
 * **Example:** `3002`
 
-### `jellyfin.media_volumes`
+## `jellyfin.media_volumes`
 
 Bind mounts for media libraries.
 
@@ -213,8 +213,9 @@ Bind mounts for media libraries.
 * **Purpose:** Provides read-only access to host media directories.
 * **Format:**
   `host_path:container_path:options`
+* **Example:** `/var/hdd/Movies:/media/Movies:Z`
 
-### `jellyfin.self_url`
+## `jellyfin.self_url`
 
 Public URL where Jellyfin is accessible.
 
@@ -223,53 +224,53 @@ Public URL where Jellyfin is accessible.
 
 ---
 
-## `overleaf`
+# `overleaf`
 
 Configuration for the Overleaf (ShareLaTeX) service.
 
-### `overleaf.mongo_version_tag`
+## `overleaf.mongo_version_tag`
 
 Version of MongoDB used by Overleaf.
 
 * **Type:** String
 * **Example:** `8.0`
 
-### `overleaf.redis_version_tag`
+## `overleaf.redis_version_tag`
 
 Version of Redis used by Overleaf.
 
 * **Type:** String
 * **Example:** `7.4`
 
-### `overleaf.sharelatex_image`
+## `overleaf.sharelatex_image`
 
 Docker image reference for the ShareLaTeX application.
 
 * **Type:** String
 * **Example:** `docker.io/rigon/sharelatex-full:6.0.0`
 
-### `overleaf.http_port`
+## `overleaf.http_port`
 
 Internal HTTP port for the Overleaf application.
 
 * **Type:** Integer
 * **Example:** `3004`
 
-### `overleaf.app_name`
+## `overleaf.app_name`
 
 Display name of the Overleaf instance.
 
 * **Type:** String
 * **Example:** `My Overleaf`
 
-### `overleaf.self_url`
+## `overleaf.self_url`
 
 Public URL where Overleaf is accessible.
 
 * **Type:** Domain name
 * **Example:** `overleaf.mydomain.com`
 
-### `overleaf.admin_email`
+## `overleaf.admin_email`
 
 Administrator email address for Overleaf.
 
@@ -278,25 +279,25 @@ Administrator email address for Overleaf.
 
 ---
 
-## `forgejo`
+# `forgejo`
 
 Configuration for the Forgejo Git service.
 
-### `forgejo.version_tag`
+## `forgejo.version_tag`
 
 Major version of Forgejo to deploy.
 
 * **Type:** String or integer
 * **Example:** `13`
 
-### `forgejo.http_port`
+## `forgejo.http_port`
 
 Internal HTTP port for the web interface.
 
 * **Type:** Integer
 * **Example:** `3005`
 
-### `forgejo.ssh_port`
+## `forgejo.ssh_port`
 
 SSH port for Git operations.
 
@@ -305,45 +306,45 @@ SSH port for Git operations.
 
 ---
 
-## `immich`
+# `immich`
 
 Configuration for the Immich photo management service.
 
-### `immich.postgres_version_tag`
+## `immich.postgres_version_tag`
 
 PostgreSQL image version, including vector extension support.
 
 * **Type:** String
 
-### `immich.valkey_version_tag`
+## `immich.valkey_version_tag`
 
 Version of Valkey (Redis-compatible datastore).
 
 * **Type:** String
 * **Example:** `8`
 
-### `immich.immich_version_tag`
+## `immich.immich_version_tag`
 
 Version of the Immich application.
 
 * **Type:** String
 * **Example:** `v2`
 
-### `immich.http_port`
+## `immich.http_port`
 
 Internal HTTP port used by Immich.
 
 * **Type:** Integer
 * **Example:** `3006`
 
-### `immich.host_drive_type`
+## `immich.host_drive_type`
 
 Type of host storage used for photos.
 
 * **Type:** String
 * **Example:** `SSD`
 
-### `immich.photos_volume`
+## `immich.photos_volume`
 
 Host directory where photos are stored.
 
@@ -352,32 +353,32 @@ Host directory where photos are stored.
 
 ---
 
-## `joplin`
+# `joplin`
 
 Configuration for the Joplin Server.
 
-### `joplin.postgres_version_tag`
+## `joplin.postgres_version_tag`
 
 PostgreSQL version used by Joplin.
 
 * **Type:** String or integer
 * **Example:** `16`
 
-### `joplin.joplin_version_tag`
+## `joplin.joplin_version_tag`
 
 Version of the Joplin Server application.
 
 * **Type:** String
 * **Example:** `3.5`
 
-### `joplin.http_port`
+## `joplin.http_port`
 
 Internal HTTP port for the Joplin Server.
 
 * **Type:** Integer
 * **Example:** `3007`
 
-### `joplin.self_url`
+## `joplin.self_url`
 
 Public URL where Joplin is accessible.
 
