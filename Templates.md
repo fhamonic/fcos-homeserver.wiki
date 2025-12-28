@@ -43,11 +43,11 @@ NrRFi9wrf+M7Q== schacon@mylaptop.local`
 
 Configuration for the AdGuard Home service, including networking and versioning.
 
-AdGuard Home DNS and DHCP features are best suited to a **macvlan** network, in which the container behaves as an independent device on the local network.
+AdGuard Home DNS and DHCP features are best suited to a **macvlan** network, where the container behaves as an independent device on the local network.
 
 This allows AdGuard Home to bind to:
 
-* Port **53** (DNS), which is already used by systemd on the FCOS host
+* Port **53** (DNS), which is already used by `systemd-resolved` on the FCOS host
 * Port **67** (DHCP server)
 
 Before enabling AdGuard Home’s DHCP feature, you should disable any other DHCP server on your local network.
@@ -98,6 +98,8 @@ Static IP address assigned to the AdGuard Home instance.
 
 * **Type:** IP address
 * **Example:** `192.168.0.10`
+
+> **Note:** Ensure this IP is not and cannot be used by another device, e.g. it is not part of any DHCP IP range.
 
 ---
 
