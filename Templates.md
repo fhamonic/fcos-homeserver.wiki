@@ -2,7 +2,7 @@
 |---------------|:----:|:--------:|-------------|
 | [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | | mandatory administration login |
 | [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | | DNS filter + DHCP |
-| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | | automatic mounting of ext4 drives |
+| [ext4 Drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | | automatic mounting of ext4 drives |
 | [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | :white_check_mark: | reverse proxy + automatic HTTPS |
 | [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | :white_check_mark: | media server |
 | [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | :white_check_mark: | LaTeX collaborative editor |
@@ -136,7 +136,7 @@ For this reason, mount points **must** reside under `/var`.
 Directories to be created under the mount point on the host system.
 
 These directories act as placeholders when the device is not present at boot, allowing containers that bind-mount these paths to start normally.
-If the device becomes available later, it will be mounted automatically and its contents will transparently replace the placeholder directories.
+If the device becomes available later, it will be mounted automatically and its contents will transparently shadow the placeholder directories.
 
 * **Type:** List of directory names
 * **Purpose:** Subdirectories of the mounted drive for which placeholders should exist.
@@ -213,7 +213,7 @@ The image of Jellyfin to deploy.
 ## `jellyfin.http_port`
 
 Port to listen for HTTP requests.
-TCP connections are forwarded to the UNIX socket created by Jellyfin **inside the container** using a systemd service running `socat`.
+TCP connections are forwarded to the UNIX socket created by Jellyfin **inside the container** (and bind mounted to the host) using a systemd service running `socat`.
 This typically doubles the throughput compared to standard container port binding.
 
 * **Type:** Integer
@@ -291,7 +291,7 @@ After the first boot, you have to log in as the `u_overleaf` user (cf. [Maintena
 ```bash
 ./create_admin.sh
 ```
-Then ctrl+click or go to the generated URL and set a password.  
+Then Ctrl+click or go to the generated URL and set a password.  
 Additional users can then be created from the Overleaf dashboard.
 
 * **Type:** Email address
