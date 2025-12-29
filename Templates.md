@@ -1,14 +1,14 @@
-| Template      | Type | Description |
-|---------------|:----:|-------------|
-| [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | mandatory administration login |
-| [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | DNS filter + DHCP |
-| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | automatic mounting of ext4 drives |
-| [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | reverse proxy + automatic HTTPS |
-| [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | media server |
-| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | LaTeX collaborative editor |
-| [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | Gitea alternative |
-| [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | self-hosted photo management (Google Photos-like) |
-| [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | note-taking backend (Google Keep-like) |
+| Template      | Type | Rootless | Description |
+|---------------|:----:|:--------:|-------------|
+| [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | | mandatory administration login |
+| [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | | DNS filter + DHCP |
+| [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | | automatic mounting of ext4 drives |
+| [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | :heavy_check_mark: | reverse proxy + automatic HTTPS |
+| [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | :heavy_check_mark: | media server |
+| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | :heavy_check_mark: | LaTeX collaborative editor |
+| [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | :heavy_check_mark: | Gitea alternative |
+| [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | :heavy_check_mark: | self-hosted photo management (Google Photos-like) |
+| [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | :heavy_check_mark: | note-taking backend (Google Keep-like) |
 
 # `core`
 
@@ -368,14 +368,14 @@ Port to listen for HTTP requests.
 
 ## `immich.host_drive_type`
 
-Type of host storage used for photos.
+Type of host storage used for metadata (e.g. database and cache), **not** photos.
 
 * **Type:** String
-* **Example:** `SSD`
+* **Values:** `SSD` or `HDD`
 
 ## `immich.photos_volume`
 
-Host directory where photos are stored.
+The directory to bind mount where photos are stored.
 
 * **Type:** Absolute path
 * **Example:** `/var/hdd/Photos`
