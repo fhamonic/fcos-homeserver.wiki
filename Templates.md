@@ -3,12 +3,12 @@
 | [Core](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#core) | &ndash; | | mandatory administration login |
 | [AdGuardHome](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#adguardhome) | Service | | DNS filter + DHCP |
 | [ext4 drives](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#ext4_drives) | Storage | | automatic mounting of ext4 drives |
-| [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | :heavy_check_mark: | reverse proxy + automatic HTTPS |
-| [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | :heavy_check_mark: | media server |
-| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | :heavy_check_mark: | LaTeX collaborative editor |
-| [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | :heavy_check_mark: | Gitea alternative |
-| [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | :heavy_check_mark: | self-hosted photo management (Google Photos-like) |
-| [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | :heavy_check_mark: | note-taking backend (Google Keep-like) |
+| [Caddy](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#caddy) | Service | :white_check_mark: | reverse proxy + automatic HTTPS |
+| [Jellyfin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#jellyfin) | Service | :white_check_mark: | media server |
+| [Overleaf](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#overleaf) | Service | :white_check_mark: | LaTeX collaborative editor |
+| [Forgejo](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#forgejo) | Service | :white_check_mark: | Gitea alternative |
+| [Immich](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#immich) | Service | :white_check_mark: | self-hosted photo management (Google Photos-like) |
+| [Joplin](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#joplin) | Service | :white_check_mark: | note-taking backend (Google Keep-like) |
 
 # `core`
 
