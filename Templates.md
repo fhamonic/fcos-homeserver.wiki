@@ -200,6 +200,25 @@ Internal HTTP port where the backend service is exposed.
 * **Type:** Integer
 * **Example:** `3002`
 
+## `caddy.https_redirections[].redirect_to`
+
+Target of a permanent HTTP redirect for the route, instead of a reverse proxy. Caddy placeholders such as `{uri}` are allowed.
+
+* **Type:** String
+* **Example:** `https://home.mydomain.com{uri}`
+
+## `caddy.https_redirections[].custom`
+
+Caddy directives inserted verbatim into the route's site block, for anything `internal_port` and `redirect_to` cannot express. Exactly one of `internal_port`, `redirect_to` or `custom` must be set per route. Remember that Caddy orders directives itself (`respond` runs before `reverse_proxy`), so scope `respond` with a matcher.
+
+* **Type:** Multi-line string
+* **Example:**
+  ```
+  @public not remote_ip 192.168.0.0/24
+  respond @public 403
+  reverse_proxy host.containers.internal:3008
+  ```
+
 ---
 
 # `jellyfin`
