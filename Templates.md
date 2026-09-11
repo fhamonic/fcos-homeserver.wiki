@@ -12,6 +12,7 @@
 | [LiveSync](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#livesync) | Service | :white_check_mark: | Obsidian vault synchronization backend (CouchDB) |
 | [Homepage](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#homepage) | Service | :white_check_mark: | Customizable dashboard listing the server's services and bookmarks |
 | [Stalwart](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#stalwart) | Service | :white_check_mark: | outgoing mail relay for the other services (SMTP submission + DKIM) |
+| [Prometheus](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#prometheus) | Service | :white_check_mark: | metrics collection and time series database, backing the Homepage widgets |
 
 # `core`
 
@@ -532,6 +533,47 @@ Optional extra environment variables passed to the container, typically `HOMEPAG
 * **Purpose:** Keep API tokens out of the configuration directory.
 * **Example:** `{ HOMEPAGE_VAR_JELLYFIN_KEY: <MY API TOKEN> }`
 
+## `homepage.services`
+
+Services of this repository to list on the dashboard, each with its status widget. The key is the template name (`adguardhome`, `forgejo`, `immich`, `jellyfin`, `prometheus`, `wg_easy`): the widget type, icon and description come from a built-in catalog. `href` is the link of the tile and `port` the internal port of the service, reached as `host.containers.internal:<port>` (or give a complete `url`). The tile can be adjusted with `name`, `group` (`Services` by default), `icon` and `description`; every other key (`key`, `username`, `password`, `fields`...) is passed through to the [widget](https://gethomepage.dev/widgets/) as-is.
+
+* **Type:** Map of Maps
+* **Example:**
+  ```yaml
+  services:
+    jellyfin:
+      href: https://jellyfin.mydomain.com
+      port: 3002
+      key: <JELLYFIN API KEY>
+    prometheus:
+      href: https://prometheus.mydomain.com
+      port: 3013
+  ```
+
+## `homepage.custom_services`
+
+Additional tiles written in Homepage's own [service format](https://gethomepage.dev/configs/services/): a `name`, an optional `group` (`Services` by default) and any service key (`href`, `icon`, `description`, `siteMonitor`, `widget`...), copied verbatim into `services.yaml`. Combined with the [Prometheus](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#prometheus) template, a `prometheusmetric` widget displays any PromQL query on any application that exposes metrics.
+
+* **Type:** List of Maps
+* **Example:**
+  ```yaml
+  custom_services:
+    - name: vLLM
+      group: Workstation
+      href: http://192.168.0.27:8000/v1/models
+      icon: mdi-brain
+      description: Qwen3.8-27B
+      widget:
+        type: prometheusmetric
+        url: http://host.containers.internal:3013
+        metrics:
+          - label: Running / waiting
+            query: vllm:num_requests_running + vllm:num_requests_waiting
+          - label: KV cache used
+            query: vllm:kv_cache_usage_perc
+            format: { type: number, scale: 100, suffix: " %" }
+  ```
+
 ---
 
 # `stalwart`
@@ -659,3 +701,55 @@ Password of the account used by the applications.
 
 * **Type:** String
 * **Example:** `Sunny-Meadow-Cactus-42`
+
+---
+
+# `prometheus`
+
+Configuration for [Prometheus](https://prometheus.io/), a metrics collector and time series database. Each job of `prometheus.jobs` scrapes a static list of `host:port` targets over HTTP (`/metrics` by default) every `scrape_interval`, and the samples are kept for `retention` in a named volume. Prometheus also scrapes itself. The generated `/home/u_prometheus/config/prometheus.yml` is bind-mounted read-only into the container: edit it as `u_prometheus` and Prometheus re-reads it within 30 seconds, no restart needed.
+
+Its purpose in this repository is to feed the [Homepage](https://github.com/fhamonic/fcos-homeserver/wiki/Templates#homepage) dashboard: a `prometheus` entry in `homepage.services` shows the targets up and down, and an entry of `homepage.custom_services` with a `prometheusmetric` widget displays the result of any PromQL query, for any application exposing metrics (see there).
+
+> **Note:** Prometheus has no authentication and its web interface lets anyone query the collected data. Homepage reaches it on `host.containers.internal:<http_port>` without any Caddy route, so either do not publish it at all or use a `custom` route restricted to the local network, as in the example `metaconfig.yaml` (`@public not remote_ip 192.168.0.0/24` followed by `respond @public 403`).
+
+## `prometheus.image`
+
+The image of Prometheus to deploy.
+
+* **Type:** String
+* **Example:** `docker.io/prom/prometheus:v3`
+
+## `prometheus.http_port`
+
+Port to listen for HTTP requests (web interface and API).
+
+* **Type:** Integer
+* **Example:** `3013`
+
+## `prometheus.retention`
+
+How long samples are kept before being deleted from the data volume.
+
+* **Type:** String (Prometheus duration: `y`, `w`, `d`, `h`, `m`, `s`)
+* **Example:** `30d`
+
+## `prometheus.scrape_interval`
+
+Interval between two scrapes of a target, for the jobs that do not set their own.
+
+* **Type:** String (Prometheus duration)
+* **Example:** `15s`
+
+## `prometheus.jobs`
+
+Scrape jobs, one per monitored application. Each job has a `name` (the `job` label of its series) and a list of `targets` (`host:port`). An optional `labels` map is attached to every series of the job, and any other key is copied as-is into the generated `scrape_config` (`scrape_interval`, `metrics_path`, `scheme`, `basic_auth`, `params`..., see the [Prometheus configuration reference](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config)).
+
+* **Type:** List of Maps
+* **Example:**
+  ```yaml
+  jobs:
+    - name: vllm
+      targets:
+        - 192.168.0.27:8000
+      scrape_interval: 5s
+  ```
